@@ -1297,6 +1297,38 @@ class M3wanOCRApp(QMainWindow):
         os.remove("temp_3.txt")
         os.remove("temp_4.txt")
 
+    def read_output(self):
+        output_path = os.path.join(text_files_dir, "output.txt")
+        input_text = open(output_path, "r", encoding="utf-8")
+        output_list = []
+        
+        
+        answers = input_text.readline().strip()
+        answers = answers.split(" 1-")
+        for i in range(len(answers[1:])):
+            answers[i+1] = "1-" + answers[i+1]
+        output_list.append(answers)
+        
+        
+        temp = []
+        for i in list(input_text)[0:]:
+            i = i.strip()
+            if i[0].isnumeric() == True:
+                output_list = output_list + [temp]
+                temp = []
+                temp.append(i)
+            else:
+                temp.append(i)
+            
+        
+        output_list = output_list + [temp]
+        temp = []
+        output_list.pop(1)
+        
+        
+        input_text.close()
+        return output_list
+
     def print_all(self, input_file, output_file):
         # تحديد مسار ملف norm.docx
         template_path = norm_template
@@ -1782,6 +1814,10 @@ class M3wanOCRApp(QMainWindow):
             QMessageBox.critical(self, "خطأ", f"حدث خطأ:\n{str(e)}")
 
     def show_exam_chart(self):
+        try:
+            for i in self.read_output(): print(i)
+        except: pass
+        
         try:
             default_input = os.path.join(text_files_dir, "output.txt")
             if os.path.exists(default_input):
